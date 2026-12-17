@@ -1,0 +1,35 @@
+{
+  "name": "playwright-ui-tests",
+  "version": "1.0.0",
+  "description": "Playwright and TypeScript UI test suite for the Conduit demo application",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run lint && playwright test",
+    "test:chrome": "npm run lint && playwright test --project=chromium",
+    "test:firefox": "npm run lint && playwright test --project=firefox",
+    "test:safari": "npm run lint && playwright test --project=webkit",
+    "report": "playwright show-report"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "test-automation",
+    "e2e",
+    "page-object-model"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.0",
+    "@types/node": "^26.6.12",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.17.0"
+  }
+}

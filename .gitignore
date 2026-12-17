@@ -1,0 +1,26 @@
+
+# Environment
+.env
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+
+# Claude
+.claude/
+
+# Reports
+/allure-results/
+/allure-report/
