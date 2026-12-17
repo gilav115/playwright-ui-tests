@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dev-dependencies:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    # Playwright is pinned on purpose: 1.65 regressed WebKit click handling.
+    # See the note above the config in playwright.config.ts before raising it,
+    # and move the CI image tag in the same change.
+    ignore:
+      - dependency-name: "@playwright/test"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

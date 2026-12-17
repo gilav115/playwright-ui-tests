@@ -1,0 +1,56 @@
+name: Playwright Tests
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.browser }}
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    strategy:
+      # One job per browser, in parallel, so full coverage costs about the same
+      # wall time as a single browser did. fail-fast off, because a WebKit
+      # failure is worth seeing even when chromium has already gone red.
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    # The official image ships the browsers and their system libraries, so
+    # there is nothing to download or apt-install at run time. Keep the tag in
+    # step with the @playwright/test version in package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.0-noble
+      options: --user 1001
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Set up Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: lts/*
+        cache: npm
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Run Playwright tests
+      run: npx playwright test --project=${{ matrix.browser }}
+
+    - name: Upload Playwright report
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: ${{ !cancelled() }}
+      with:
+        name: playwright-report-${{ matrix.browser }}
+        path: playwright-report/
+        retention-days: 30
