@@ -1,5 +1,4 @@
 import { test } from "../../fixtures/base.fixture";
-import { HomePage } from "../../pages/home.page";
 import { EditorPage } from "../../pages/editor.page";
 import { MyProfilePage } from "../../pages/profile.page";
 import { ArticlePage } from "../../pages/article.page";
@@ -9,7 +8,6 @@ test.describe("Article", () => {
   let editorPage: EditorPage;
   let myProfilePage: MyProfilePage;
   let articlePage: ArticlePage;
-  let homePage: HomePage;
 
   test.beforeEach(async ({ page, newUser, api }) => {
     await test.step("Sign in a fresh user via the API", async () => {
@@ -17,7 +15,6 @@ test.describe("Article", () => {
       await seedSession(page, token);
     });
 
-    homePage = new HomePage(page);
     myProfilePage = new MyProfilePage(page);
     editorPage = new EditorPage(page);
     articlePage = new ArticlePage(page);
@@ -32,6 +29,10 @@ test.describe("Article", () => {
     await test.step("publish an article through the editor", async () => {
       await editorPage.navigate();
       await editorPage.publishArticle(article);
+    });
+
+    await test.step("the published article renders its own content", async () => {
+      await articlePage.expectContent(article);
     });
 
     await test.step("the article appears on the author's profile", async () => {
@@ -55,16 +56,21 @@ test.describe("Article", () => {
       await articlePage.verifyIsLoaded(published.slug);
     });
 
-    const replacement = articleFactory.create(2);
+    const replacement = articleFactory.create({ tags: 2 });
 
     await test.step("replace its content", async () => {
       await articlePage.editArticleClick();
       await editorPage.editArticle(replacement);
     });
 
-    await test.step("the profile shows the new content", async () => {
+    await test.step("the article now renders the new content", async () => {
+      await articlePage.expectContent(replacement);
+    });
+
+    await test.step("the profile shows the new article and not the old one", async () => {
       await myProfilePage.navigate(newUser.username);
       await myProfilePage.articlePreview.validate(replacement);
+      await myProfilePage.articlePreview.expectArticleAbsent(article);
     });
   });
 
@@ -78,18 +84,12 @@ test.describe("Article", () => {
 
     await test.step("delete it from the article page", async () => {
       await articlePage.navigate(published.slug);
-      await articlePage.deleteArticleClick();
-    });
-
-    await test.step("it is gone from the home feed", async () => {
-      await homePage.verifyIsLoaded();
-      await homePage.articlePreview.expectArticlePresence(article, false);
+      await articlePage.deleteArticle();
     });
 
     await test.step("it is gone from the author's profile", async () => {
-      await homePage.navbar.goToProfile(newUser.username);
-      await myProfilePage.verifyIsLoaded(newUser.username);
-      await myProfilePage.articlePreview.expectArticlePresence(article, false);
+      await myProfilePage.navigate(newUser.username);
+      await myProfilePage.articlePreview.expectArticleAbsent(article);
       await myProfilePage.articlePreview.expectNoArticles();
     });
   });

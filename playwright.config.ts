@@ -1,17 +1,19 @@
 import { defineConfig, devices } from "@playwright/test";
 import { env } from "./config/env";
 
-// Pinned to an exact 1.64.0: 1.65 and 1.66 fail 16 of the 22 WebKit tests,
-// reporting <html> as intercepting pointer events over clickable buttons. Move
-// the CI image tag with any change here.
+// The @playwright/test version is pinned exactly in package.json, and the CI
+// image tag in .github/workflows/playwright.yml must match it.
 export default defineConfig({
-  globalTimeout: 10 * 60 * 1000,
-  timeout: 30 * 1000,
+  globalTimeout: 30 * 60 * 1000,
+  timeout: 60 * 1000,
+  // The default target answers in seconds, not milliseconds.
+  expect: { timeout: 15 * 1000 },
   testDir: "./tests/specs",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,
-  workers: process.env.CI ? 2 : undefined,
+  // The default target serves at most two workers reliably.
+  workers: 2,
   reporter: process.env.CI
     ? [["dot"], ["github"], ["html"]]
     : [["list"], ["html"]],

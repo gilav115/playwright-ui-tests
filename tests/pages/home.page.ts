@@ -3,17 +3,18 @@ import { NavigablePage } from "./contracts/navigable.page";
 import { ArticlePreview } from "../components/article-preview.component";
 
 export class HomePage extends NavigablePage {
-  readonly emptyFeedMessage: Locator;
-  readonly popularTags: Locator;
   readonly myFeed: Locator;
+  readonly activeFeed: Locator;
   readonly articlePreview: ArticlePreview;
 
   constructor(page: Page) {
     super(page);
 
-    this.emptyFeedMessage = page.getByText("No articles are here... yet.");
-    this.popularTags = page.getByText("Popular Tags");
-    this.myFeed = page.getByText("Your Feed");
+    const feedTabs = page.locator(".feed-toggle");
+
+    // The feed tabs are anchors without href, so they carry no link role.
+    this.myFeed = feedTabs.getByText("Your Feed");
+    this.activeFeed = feedTabs.locator(".nav-link.active");
     this.articlePreview = new ArticlePreview(page);
   }
 
@@ -21,23 +22,24 @@ export class HomePage extends NavigablePage {
     return "/";
   }
 
-  async verifyElements(): Promise<void> {
+  protected async verifyElements(): Promise<void> {
     await expect(
       this.myFeed,
-      "My Feed button not visible in home page",
+      "Your Feed tab is not visible on the home page",
     ).toBeVisible();
 
+    await this.articlePreview.expectSettled();
+  }
+
+  /** Opens Your Feed and asserts it is the tab now selected. */
+  async openMyFeed() {
+    await this.myFeed.click();
+
     await expect(
-      this.articlePreview.loadingArticlesMessage,
-      "loading articles state stuck",
-    ).toBeHidden();
-  }
+      this.activeFeed.filter({ hasText: "Your Feed" }),
+      "Your Feed is not the selected tab",
+    ).toBeVisible();
 
-  async goToSignIn() {
-    await this.navbar.goToSignIn();
-  }
-
-  async goToSignUp() {
-    await this.navbar.goToSignUp();
+    await this.articlePreview.expectSettled();
   }
 }

@@ -1,4 +1,4 @@
-import { test } from "../../fixtures/base.fixture";
+import { test, expect } from "../../fixtures/base.fixture";
 import { ArticlePage } from "../../pages/article.page";
 import { UserCredentials } from "../../types/user.types";
 import { PublishedArticle } from "../../types/article.types";
@@ -34,10 +34,12 @@ test.describe("Comment", () => {
     await test.step("leave a comment", async () => {
       await articlePage.navigate(article.slug);
       await articlePage.writeComment(comment);
+      await articlePage.expectCommentPresent(comment);
     });
 
-    await test.step("the comment appears on the article", async () => {
-      await articlePage.expectCommentPresence(comment, true);
+    await test.step("it survives a reload, so the server stored it", async () => {
+      await articlePage.navigate(article.slug);
+      await articlePage.expectCommentPresent(comment);
     });
   });
 
@@ -48,17 +50,20 @@ test.describe("Comment", () => {
     const comment = commentFactory(`this is a comment ${uniqueString()}`);
 
     await test.step("leave a comment through the API", async () => {
-      await api.commentOnArticle(article.slug, comment);
+      const posted = await api.commentOnArticle(article.slug, comment);
+      await expect(posted, "Could not comment through the API").toBeOK();
     });
 
     await test.step("delete it from the article page", async () => {
       await articlePage.navigate(article.slug);
-      await articlePage.expectCommentPresence(comment, true);
+      await articlePage.expectCommentPresent(comment);
       await articlePage.deleteComment(comment);
+      await articlePage.expectCommentAbsent(comment);
     });
 
-    await test.step("the comment is gone", async () => {
-      await articlePage.expectCommentPresence(comment, false);
+    await test.step("it stays gone after a reload", async () => {
+      await articlePage.navigate(article.slug);
+      await articlePage.expectCommentAbsent(comment);
     });
   });
 });

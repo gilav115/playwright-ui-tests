@@ -4,8 +4,7 @@ import { SignInPage } from "../../pages/signin.page";
 import { SettingsPage } from "../../pages/settings.page";
 import { HomePage } from "../../pages/home.page";
 
-// Register, sign out, sign back in. The halves are covered on their own in
-// signup.spec.ts and signin.spec.ts; this catches the seams between them.
+// Register, sign out, sign back in, in one session.
 test.describe("Auth", () => {
   test("should let a newly registered user sign out and back in", async ({
     page,

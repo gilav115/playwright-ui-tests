@@ -2,9 +2,10 @@ import { expect, Locator, Page } from "@playwright/test";
 import { NavigablePage } from "./contracts/navigable.page";
 import { ArticleComment } from "../types/comment.types";
 
-/** A published article, at /article/{slug}. The slug comes from the API. */
-export class ArticlePage extends NavigablePage {
-  readonly loading: Locator;
+/** A published article, at /article/{slug}. */
+export class ArticlePage extends NavigablePage<[slug: string]> {
+  readonly title: Locator;
+  readonly body: Locator;
   readonly commentInput: Locator;
   readonly postCommentButton: Locator;
   readonly editArticleLink: Locator;
@@ -13,46 +14,64 @@ export class ArticlePage extends NavigablePage {
   constructor(page: Page) {
     super(page);
 
-    this.loading = page.getByText("Loading article...");
+    // The banner and the footer each render a copy of the article controls.
+    const banner = page.locator(".banner");
+
+    this.title = banner.getByRole("heading");
+    this.body = page.locator(".article-content");
     this.commentInput = page.getByRole("textbox", {
       name: "Write a comment...",
     });
     this.postCommentButton = page.getByRole("button", {
       name: "Post Comment",
     });
-    this.editArticleLink = page
-      .getByRole("link", { name: "Edit Article" })
-      .first();
-    this.deleteArticleButton = page
-      .getByRole("button", { name: "Delete Article" })
-      .first();
+    this.editArticleLink = banner.getByRole("link", { name: "Edit Article" });
+    this.deleteArticleButton = banner.getByRole("button", {
+      name: "Delete Article",
+    });
   }
 
-  protected buildPath(...args: string[]): string {
-    const [slug] = args;
-
-    if (!slug) {
-      throw new TypeError("slug is required to build the article path");
-    }
-
+  protected buildPath(slug: string): string {
     return `/article/${slug}`;
   }
 
-  async verifyElements(): Promise<void> {
-    await expect(
-      this.navbar.home,
-      "Navigation bar is not visible",
-    ).toBeVisible();
+  protected async verifyElements(): Promise<void> {
+    await expect(this.title, "article title is not visible").not.toBeEmpty();
 
-    await expect(this.loading, "loading article message stuck").toBeHidden();
+    await expect(this.body, "article body is not visible").toBeVisible();
+  }
+
+  /** Asserts the rendered title and body match what was published. */
+  async expectContent(article: { title: string; body: string }): Promise<void> {
+    await expect(this.title, "rendered title does not match").toHaveText(
+      article.title,
+    );
+
+    await expect(this.body, "rendered body does not match").toContainText(
+      article.body,
+    );
   }
 
   async editArticleClick() {
     await this.editArticleLink.click();
   }
 
-  async deleteArticleClick() {
+  /** Deletes the article and waits for the redirect the app does on success. */
+  async deleteArticle(): Promise<void> {
+    const deleted = this.page.waitForResponse(
+      (response) =>
+        response.request().method() === "DELETE" &&
+        /\/articles\//.test(response.url()),
+    );
+
     await this.deleteArticleButton.click();
+
+    const response = await deleted;
+    expect(response.status(), "the delete request failed").toBeLessThan(400);
+
+    await expect(this.page, "the app did not return to the home page").toHaveURL(
+      "/",
+    );
   }
 
   async writeComment(comment: ArticleComment) {
@@ -68,10 +87,19 @@ export class ArticlePage extends NavigablePage {
       .click();
   }
 
-  async expectCommentPresence(comment: ArticleComment, present: boolean) {
-    const element = this.page.getByText(comment.comment.body, { exact: true });
-    present
-      ? await expect(element, "comment is not visible").toHaveCount(1)
-      : await expect(element, "comment is not hidden").toHaveCount(0);
+  private comment(comment: ArticleComment): Locator {
+    return this.page.getByText(comment.comment.body, { exact: true });
+  }
+
+  async expectCommentPresent(comment: ArticleComment) {
+    await expect(this.comment(comment), "comment is not visible").toHaveCount(
+      1,
+    );
+  }
+
+  async expectCommentAbsent(comment: ArticleComment) {
+    await expect(this.comment(comment), "comment is still visible").toHaveCount(
+      0,
+    );
   }
 }

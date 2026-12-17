@@ -3,38 +3,44 @@ import { HomePage } from "../../pages/home.page";
 import { seedSession } from "../../utils/session.util";
 
 test.describe("Follow", () => {
-  test("should display a followed user's articles in the personal feed", async ({
+  test("should show only followed authors in the personal feed", async ({
     page,
     api,
     userFactory,
     articleFactory,
   }) => {
-    const author = userFactory(1);
-    const follower = userFactory(2);
-    const article = articleFactory.create();
+    const followedAuthor = userFactory(1);
+    const otherAuthor = userFactory(2);
+    const follower = userFactory(3);
+    const followedArticle = articleFactory.create();
+    const otherArticle = articleFactory.create();
 
-    await test.step("an author publishes an article", async () => {
-      await api.authenticate(author);
-      await api.createArticle(article);
+    await test.step("two authors each publish an article", async () => {
+      await api.authenticate(followedAuthor);
+      await api.createArticle(followedArticle);
+
+      await api.authenticate(otherAuthor);
+      await api.createArticle(otherArticle);
     });
 
-    await test.step("a second user signs in and follows the author", async () => {
+    await test.step("a third user follows only the first author", async () => {
       const token = await api.authenticate(follower);
       await seedSession(page, token);
 
-      const follow = await api.follow(author.username);
+      const follow = await api.follow(followedAuthor.username);
       await expect(
         follow,
-        `Could not follow ${author.username} through the API`,
+        `Could not follow ${followedAuthor.username} through the API`,
       ).toBeOK();
     });
 
     const homePage = new HomePage(page);
 
-    await test.step("the article shows up in the personal feed", async () => {
+    await test.step("the personal feed carries only the followed author", async () => {
       await homePage.navigate();
-      await homePage.myFeed.click();
-      await homePage.articlePreview.validate(article);
+      await homePage.openMyFeed();
+      await homePage.articlePreview.validate(followedArticle);
+      await homePage.articlePreview.expectArticleAbsent(otherArticle);
     });
   });
 });

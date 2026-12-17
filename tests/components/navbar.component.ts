@@ -1,8 +1,6 @@
 import { Page, Locator, expect } from "@playwright/test";
 
 export class Navbar {
-  readonly logo: Locator;
-  readonly home: Locator;
   readonly signIn: Locator;
   readonly signUp: Locator;
   readonly newArticle: Locator;
@@ -11,25 +9,11 @@ export class Navbar {
   constructor(private readonly page: Page) {
     const nav = page.getByRole("navigation");
 
-    this.logo = nav.getByRole("link", { name: "conduit" });
-    this.home = nav.getByRole("link", { name: "Home" });
     this.signIn = nav.getByRole("link", { name: "Sign in" });
     this.signUp = nav.getByRole("link", { name: "Sign up" });
 
     this.newArticle = nav.getByRole("link", { name: "New Article" });
     this.settings = nav.getByRole("link", { name: "Settings" });
-  }
-
-  async goHome() {
-    await this.home.click();
-  }
-
-  async goToSignIn() {
-    await this.signIn.click();
-  }
-
-  async goToSignUp() {
-    await this.signUp.click();
   }
 
   async goToProfile(username: string) {

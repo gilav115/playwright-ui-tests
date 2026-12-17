@@ -1,7 +1,6 @@
 import { Page } from "@playwright/test";
 import { Navbar } from "../../components/navbar.component";
 
-/** For a page with no URL of its own. Anything else extends NavigablePage. */
 export abstract class BasePage {
   readonly navbar: Navbar;
 

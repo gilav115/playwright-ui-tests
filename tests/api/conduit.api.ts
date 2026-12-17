@@ -4,16 +4,16 @@ import { Article, PublishedArticle } from "../types/article.types";
 import { ArticleComment } from "../types/comment.types";
 
 /**
- * Thin client over the Conduit REST API, for reaching a known state without
- * driving the UI. Raw methods hand back the response; authenticate and
- * createArticle assert success and unwrap the body.
+ * Client over the Conduit REST API, used to reach a known state without driving
+ * the UI. Raw methods return the response. authenticate and createArticle
+ * assert success and unwrap the body.
  */
 export class ConduitApi {
   private token?: string;
 
   constructor(private readonly request: APIRequestContext) {}
 
-  setToken(token: string) {
+  private setToken(token: string) {
     this.token = token;
   }
 
@@ -33,14 +33,14 @@ export class ConduitApi {
   }
 
   /** POST /users/login, exchanges credentials for a token. */
-  async signIn(user: UserCredentials): Promise<APIResponse> {
+  private async signIn(user: UserCredentials): Promise<APIResponse> {
     return this.request.post("users/login", {
       data: { user: { email: user.email, password: user.password } },
     });
   }
 
   /** POST /articles, publishes an article as the signed in user. */
-  async publishArticle(article: Article): Promise<APIResponse> {
+  private async publishArticle(article: Article): Promise<APIResponse> {
     return this.request.post("articles", {
       data: { article },
       headers: this.authHeader(),

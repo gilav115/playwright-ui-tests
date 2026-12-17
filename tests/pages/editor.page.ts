@@ -3,8 +3,7 @@ import { NavigablePage } from "./contracts/navigable.page";
 import { Article } from "../types/article.types";
 
 /** The article editor. A publish redirects, and that is what submit waits on. */
-export class EditorPage extends NavigablePage {
-  readonly heading: Locator;
+export class EditorPage extends NavigablePage<[slug?: string]> {
   readonly titleInput: Locator;
   readonly aboutInput: Locator;
   readonly contentInput: Locator;
@@ -16,7 +15,6 @@ export class EditorPage extends NavigablePage {
   constructor(page: Page) {
     super(page);
 
-    this.heading = page.getByRole("heading", { name: "Article editor" });
     this.titleInput = page.getByRole("textbox", { name: "Article Title" });
     this.aboutInput = page.getByRole("textbox", {
       name: "What's this article about?",
@@ -30,11 +28,11 @@ export class EditorPage extends NavigablePage {
     this.removeTagButtons = page.locator(".tag-pill .ion-close-round");
   }
 
-  protected buildPath(): string {
-    return "/editor";
+  protected buildPath(slug?: string): string {
+    return slug ? `/editor/${slug}` : "/editor";
   }
 
-  async verifyElements(): Promise<void> {
+  protected async verifyElements(): Promise<void> {
     await expect(this.titleInput, "Editor form is not visible").toBeVisible();
   }
 
@@ -89,8 +87,12 @@ export class EditorPage extends NavigablePage {
   }
 
   async clearTags() {
-    while ((await this.removeTagButtons.count()) > 0) {
+    const total = await this.removeTagButtons.count();
+
+    for (let removed = 0; removed < total; removed++) {
       await this.removeTagButtons.first().click();
     }
+
+    await expect(this.removeTagButtons, "tags were not cleared").toHaveCount(0);
   }
 }

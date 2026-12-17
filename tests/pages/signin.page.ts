@@ -10,7 +10,6 @@ export class SignInPage extends NavigablePage {
   readonly email: Locator;
   readonly password: Locator;
   readonly signInButton: Locator;
-  readonly noArticlesMessage: Locator;
   readonly invalidCredentialsMessage: Locator;
 
   constructor(page: Page) {
@@ -19,13 +18,12 @@ export class SignInPage extends NavigablePage {
     this.email = page.getByRole("textbox", { name: "Email" });
     this.password = page.getByPlaceholder("Password");
     this.signInButton = page.getByRole("button", { name: "Sign in" });
-    this.noArticlesMessage = page.getByText(" No articles are here... yet. ");
     this.invalidCredentialsMessage = page.getByText(
       "email or password is invalid",
     );
   }
 
-  async verifyElements(): Promise<void> {
+  protected async verifyElements(): Promise<void> {
     await expect(this.email, "email field is not visible").toBeVisible();
     await expect(this.password, "password field is not visible").toBeVisible();
     await expect(

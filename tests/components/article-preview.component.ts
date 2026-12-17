@@ -2,12 +2,22 @@ import { Locator, Page, expect } from "@playwright/test";
 import { Article } from "../types/article.types";
 
 export class ArticlePreview {
-  readonly loadingArticlesMessage: Locator;
   readonly noArticleMessage: Locator;
+  private readonly settled: Locator;
 
-  constructor(private page: Page) {
-    this.loadingArticlesMessage = page.getByText("Loading articles...");
+  constructor(private readonly page: Page) {
     this.noArticleMessage = page.getByText("No articles are here... yet.");
+
+    // A loaded list shows either previews or the empty-list message.
+    this.settled = page
+      .locator(".article-preview")
+      .first()
+      .or(this.noArticleMessage);
+  }
+
+  /** Waits for the list to finish loading, whether or not it has articles. */
+  async expectSettled() {
+    await expect(this.settled, "the article list did not load").toBeVisible();
   }
 
   getArticlePreview(article: Article): Locator {
@@ -24,13 +34,13 @@ export class ArticlePreview {
     await this.articleLink(title).click();
   }
 
-  /** Checks title, description, body and tags within .article-preview. */
+  /** Checks the title, description, Read more link and tags of one preview. */
   async validate(article: Article) {
     const articlePreview = this.getArticlePreview(article);
 
     await expect(
       articlePreview.locator("h1"),
-      `article ${article.title} should appear in my-feed`,
+      `article ${article.title} should appear in the list`,
     ).toHaveText(article.title);
 
     await expect(
@@ -59,20 +69,10 @@ export class ArticlePreview {
     }
   }
 
-  async expectArticlePresence(article: Article, present: boolean) {
-    present
-      ? await this.expectArticlePresent(article)
-      : await this.expectArticleAbsent(article);
-  }
-
-  async expectArticlePresent(article: Article) {
-    await expect(
-      this.getArticlePreview(article),
-      `article ${article.title} should be present`,
-    ).toBeVisible();
-  }
-
+  /** Waits for the list to load, so absence is never asserted against a blank page. */
   async expectArticleAbsent(article: Article) {
+    await this.expectSettled();
+
     await expect(
       this.getArticlePreview(article),
       `article ${article.title} should be absent`,

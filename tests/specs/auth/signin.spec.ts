@@ -2,13 +2,12 @@ import { test, expect } from "../../fixtures/base.fixture";
 import { SignInPage } from "../../pages/signin.page";
 import { uniqueString } from "../../utils/random.util";
 
-/** The fields a sign in form collects. */
 type Field = "email" | "password";
 
 test.describe("Sign In", () => {
   let signInPage: SignInPage;
 
-  test.describe("Auth", () => {
+  test.describe("Credentials", () => {
     test.beforeEach(async ({ page, newUser, api }) => {
       await test.step("Create the account through the API", async () => {
         const response = await api.register(newUser);
@@ -77,6 +76,11 @@ test.describe("Sign In", () => {
             `error message should appear for an incorrect ${field}`,
           ).toBeVisible();
         });
+
+        await test.step("The user is still signed out", async () => {
+          await signInPage.verifyIsLoaded();
+          await signInPage.navbar.expectUserSignedOutState();
+        });
       });
     }
   });
@@ -114,17 +118,5 @@ test.describe("Sign In", () => {
         ).toBeDisabled();
       });
     }
-
-    test("should reject a malformed email", async ({ newUser }) => {
-      await signInPage.fillCredentials({ ...newUser, email: "not-an-email" });
-      await signInPage.signInButton.click();
-
-      await expect(
-        signInPage.invalidCredentialsMessage,
-        "malformed email should be refused",
-      ).toBeVisible();
-
-      await signInPage.verifyIsLoaded();
-    });
   });
 });

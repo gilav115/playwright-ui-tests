@@ -1,9 +1,22 @@
 import { Page } from "@playwright/test";
 
-// Signs a test in before the app boots. The storage key lives here so specs and
-// page objects never touch it.
+/** The key the Conduit frontend stores its auth token under. */
+export const TOKEN_KEY = "jwtToken";
+
+/** Writes the token into local storage before the app boots. */
 export async function seedSession(page: Page, token: string): Promise<void> {
-  await page.addInitScript((value: string) => {
-    window.localStorage.setItem("jwtToken", value);
-  }, token);
+  await page.addInitScript(
+    ([key, value]: [string, string]) => {
+      window.localStorage.setItem(key, value);
+    },
+    [TOKEN_KEY, token] as [string, string],
+  );
+}
+
+/** Reads the stored token, or null when there is none. */
+export async function storedToken(page: Page): Promise<string | null> {
+  return page.evaluate(
+    (key: string) => window.localStorage.getItem(key),
+    TOKEN_KEY,
+  );
 }

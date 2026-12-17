@@ -11,8 +11,8 @@ export class SignUpPage extends NavigablePage {
   readonly email: Locator;
   readonly password: Locator;
   readonly signUpButton: Locator;
-  readonly usernameAlreadyExist: Locator;
-  readonly emailAlreadyExist: Locator;
+  readonly usernameAlreadyExists: Locator;
+  readonly emailAlreadyExists: Locator;
   readonly invalidEmailMessage: Locator;
 
   constructor(page: Page) {
@@ -22,19 +22,22 @@ export class SignUpPage extends NavigablePage {
     this.email = page.getByPlaceholder("Email");
     this.password = page.getByPlaceholder("Password");
     this.signUpButton = page.getByRole("button", { name: "Sign up" });
-    this.usernameAlreadyExist = page.getByText(
+    this.usernameAlreadyExists = page.getByText(
       "username has already been taken",
     );
-    this.emailAlreadyExist = page.getByText(
+    this.emailAlreadyExists = page.getByText(
       "email has already been taken",
     );
     this.invalidEmailMessage = page.getByText("email is invalid");
   }
 
-  async verifyElements(): Promise<void> {
+  protected async verifyElements(): Promise<void> {
+    await expect(this.username, "username field is not visible").toBeVisible();
+    await expect(this.email, "email field is not visible").toBeVisible();
+    await expect(this.password, "password field is not visible").toBeVisible();
     await expect(
       this.signUpButton,
-      "SignUp button should be visible upon landing",
+      "sign up button is not visible",
     ).toBeVisible();
   }
 

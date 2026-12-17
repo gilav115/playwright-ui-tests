@@ -109,18 +109,22 @@ test.describe("Sign Up", () => {
           await signUpPage.fillForm(newUser);
           await signUpPage.signUpClick();
 
-          if (!unique.email) {
-            await expect(
-              signUpPage.emailAlreadyExist,
-              "Register existing email error missing",
-            ).toBeVisible();
-          }
-          if (!unique.username) {
-            await expect(
-              signUpPage.usernameAlreadyExist,
-              "Register existing username error missing",
-            ).toBeVisible();
-          }
+          await expect(
+            signUpPage.emailAlreadyExists,
+            `email conflict error should ${unique.email ? "not " : ""}appear`,
+          ).toBeVisible({ visible: !unique.email });
+
+          await expect(
+            signUpPage.usernameAlreadyExists,
+            `username conflict error should ${
+              unique.username ? "not " : ""
+            }appear`,
+          ).toBeVisible({ visible: !unique.username });
+        });
+
+        await test.step("The account was not created", async () => {
+          await signUpPage.verifyIsLoaded();
+          await signUpPage.navbar.expectUserSignedOutState();
         });
       });
     }

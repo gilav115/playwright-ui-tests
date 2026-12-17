@@ -1,18 +1,24 @@
 import { expect } from "@playwright/test";
 import { BasePage } from "./base.page";
 
-/** A page reached by its own URL. The route lives here, not in the tests. */
-export abstract class NavigablePage extends BasePage {
-  /** The path this page lives at, relative to baseURL. */
-  protected abstract buildPath(...args: string[]): string;
+/**
+ * A page reached by its own URL.
+ *
+ * PathArgs is the tuple its route needs, so a page with no segments takes no
+ * arguments and /article/{slug} takes exactly one.
+ */
+export abstract class NavigablePage<
+  PathArgs extends unknown[] = [],
+> extends BasePage {
+  protected abstract buildPath(...args: PathArgs): string;
 
-  public async navigate(...args: string[]): Promise<void> {
+  async navigate(...args: PathArgs): Promise<void> {
     await this.page.goto(this.buildPath(...args));
     await this.verifyIsLoaded(...args);
   }
 
-  /** URL first, in full rather than by substring, then content. */
-  public async verifyIsLoaded(...args: string[]): Promise<void> {
+  /** Asserts the full URL, then the page's own elements. */
+  async verifyIsLoaded(...args: PathArgs): Promise<void> {
     const path = this.buildPath(...args);
 
     await expect(

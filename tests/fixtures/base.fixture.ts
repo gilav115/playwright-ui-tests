@@ -1,7 +1,7 @@
 import { test as base, request } from "@playwright/test";
 import { createUserCredentials } from "../utils/user.factory";
 import { UserCredentials } from "../types/user.types";
-import { ConduitApi } from "./api.fixtures";
+import { ConduitApi } from "../api/conduit.api";
 import { env } from "../../config/env";
 import { ArticleFactory } from "../utils/article.factory";
 import { ArticleComment } from "../types/comment.types";
@@ -17,7 +17,6 @@ type Fixtures = {
   commentFactory: (body: string) => ArticleComment;
 };
 
-// Lazy: nothing is created and no request is made unless a test asks for it.
 export const test = base.extend<Fixtures>({
   newUser: async ({}, use, testInfo) => {
     await use(createUserCredentials(testInfo.workerIndex));
@@ -35,12 +34,10 @@ export const test = base.extend<Fixtures>({
     await use(new ArticleFactory());
   },
 
-  /** `const second = userFactory(2);` The suffix separates users in one test. */
   userFactory: async ({}, use) => {
     await use(createUserCredentials);
   },
 
-  /** Usage: `const comment = commentFactory("well said");` */
   commentFactory: async ({}, use) => {
     await use((body: string): ArticleComment => ({ comment: { body } }));
   },
