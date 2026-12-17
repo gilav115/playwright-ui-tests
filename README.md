@@ -166,10 +166,22 @@ all 22 WebKit tests passing on 1.64 and 16 of them failing on both 1.65 and
 1.66. Raise the pin, and the CI image tag with it, once WebKit clicks work
 again.
 
-**The target is a public demo.** Running against
-`conduit.bondaracademy.com` means a clone works with no setup, at the cost of
-depending on a host nobody here controls. Point `BASE_URL` and `API_URL` at your
-own Conduit if you would rather not.
+**The target is a shared public demo.** `conduit.bondaracademy.com` exists to be
+automated against: its own page title is "Conduit | Practice Test Automation",
+and Bondar Academy runs their Playwright and Cypress lessons against these two
+hosts. No rate limit is published.
+
+It is still one small shared instance. Run the full suite back to back often
+enough and it starts dropping connections, which surfaces as `ECONNRESET` on
+`POST /api/users` or a page that never finishes loading, not as an assertion
+failure. That is the host, not the suite. Give it a minute, or point `BASE_URL`
+and `API_URL` at your own instance if you are going to run it hard.
+
+The official RealWorld demo is not an option: `demo.realworld.io`,
+`demo.realworld.how` and `api.realworld.io` are all dead. `api.realworld.show`
+is alive and the project states it is for public use, but its seed articles
+regenerate per request, so it is not a drop in swap for a suite that writes data
+and reads it back.
 
 ## Licence
 
