@@ -1,7 +1,6 @@
 import "dotenv/config";
 
-// Blank counts as unset: copying .env.example leaves both keys present and
-// empty, and ?? would take "" as the value.
+/** Returns the environment override, treating blank or whitespace as unset. */
 function override(name: string, fallback: string): string {
   const value = process.env[name]?.trim();
 

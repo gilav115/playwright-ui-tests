@@ -1,6 +1,7 @@
 {
   "name": "playwright-ui-tests",
   "version": "1.0.0",
+  "private": true,
   "description": "Playwright and TypeScript UI test suite for the Conduit demo application",
   "scripts": {
     "lint": "eslint .",
@@ -9,6 +10,8 @@
     "test:chrome": "npm run lint && playwright test --project=chromium",
     "test:firefox": "npm run lint && playwright test --project=firefox",
     "test:safari": "npm run lint && playwright test --project=webkit",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
     "report": "playwright show-report"
   },
   "keywords": [
@@ -18,7 +21,7 @@
     "e2e",
     "page-object-model"
   ],
-  "author": "",
+  "author": "Gil Avraham",
   "license": "ISC",
   "type": "commonjs",
   "engines": {
@@ -31,5 +34,13 @@
     "@typescript-eslint/parser": "^8.76.0",
     "dotenv": "^18.0.10",
     "eslint": "^10.17.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gilav115/playwright-ui-tests.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gilav115/playwright-ui-tests/issues"
+  },
+  "homepage": "https://github.com/gilav115/playwright-ui-tests#readme"
 }
