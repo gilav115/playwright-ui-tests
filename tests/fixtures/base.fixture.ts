@@ -17,10 +17,7 @@ type Fixtures = {
   commentFactory: (body: string) => ArticleComment;
 };
 
-/**
- * Every fixture here is lazy: nothing is created, and no request is made,
- * unless a test actually asks for it.
- */
+// Lazy: nothing is created and no request is made unless a test asks for it.
 export const test = base.extend<Fixtures>({
   newUser: async ({}, use, testInfo) => {
     await use(createUserCredentials(testInfo.workerIndex));
@@ -38,12 +35,7 @@ export const test = base.extend<Fixtures>({
     await use(new ArticleFactory());
   },
 
-  /**
-   * Usage: `const second = userFactory(2);`
-   *
-   * The suffix keeps users unique across a single test, the worker index keeps
-   * them unique across parallel workers.
-   */
+  /** `const second = userFactory(2);` The suffix separates users in one test. */
   userFactory: async ({}, use) => {
     await use(createUserCredentials);
   },

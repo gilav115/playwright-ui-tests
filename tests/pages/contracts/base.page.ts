@@ -1,10 +1,7 @@
 import { Page } from "@playwright/test";
 import { Navbar } from "../../components/navbar.component";
 
-/**
- * A page we cannot navigate to directly (e.g., a success page), should extend this interface only.
- * Else, extend NavigablePage
- */
+/** For a page with no URL of its own. Anything else extends NavigablePage. */
 export abstract class BasePage {
   readonly navbar: Navbar;
 
@@ -12,9 +9,6 @@ export abstract class BasePage {
     this.navbar = new Navbar(page);
   }
 
-  /**
-   * Every page should implement this method.
-   * Purpose - verify page is loaded.
-   */
+  /** Asserts the elements that prove this page is loaded. */
   protected abstract verifyElements(): Promise<void>;
 }

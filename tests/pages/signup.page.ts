@@ -38,10 +38,7 @@ export class SignUpPage extends NavigablePage {
     ).toBeVisible();
   }
 
-  /**
-   * Fill form only
-   * @param credentials user credentials
-   */
+  /** Fills the form without submitting it. */
   async fillForm(credentials: UserCredentials) {
     await this.username.fill(credentials.username);
     await this.email.fill(credentials.email);
@@ -52,10 +49,7 @@ export class SignUpPage extends NavigablePage {
     await this.signUpButton.click();
   }
 
-  /**
-   * Happy flow for sign up
-   * @param credentials valid user credentials
-   */
+  /** Registers and lands signed in. */
   async signUp(credentials: UserCredentials): Promise<void> {
     await this.fillForm(credentials);
     await expect(

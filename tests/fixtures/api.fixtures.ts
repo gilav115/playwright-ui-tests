@@ -4,11 +4,9 @@ import { Article, PublishedArticle } from "../types/article.types";
 import { ArticleComment } from "../types/comment.types";
 
 /**
- * Thin client over the Conduit REST API.
- *
- * Tests use it to put the application into a known state without driving the
- * UI. The raw methods return the response so negative cases can assert on
- * status codes; the convenience methods assert success and unwrap the body.
+ * Thin client over the Conduit REST API, for reaching a known state without
+ * driving the UI. Raw methods hand back the response; authenticate and
+ * createArticle assert success and unwrap the body.
  */
 export class ConduitApi {
   private token?: string;
@@ -67,10 +65,7 @@ export class ConduitApi {
     });
   }
 
-  /**
-   * Registers the user, signs them in, and keeps the token for later calls.
-   * @returns the auth token, for seeding the browser session
-   */
+  /** Registers, signs in, keeps the token, and returns it for seeding. */
   async authenticate(user: UserCredentials): Promise<string> {
     const registered = await this.register(user);
     await expect(registered, `Could not register ${user.username}`).toBeOK();
@@ -84,10 +79,7 @@ export class ConduitApi {
     return body.token;
   }
 
-  /**
-   * Publishes an article and returns it as stored, including the slug the
-   * backend generated. The slug cannot be derived from the title.
-   */
+  /** Publishes and returns the stored article, including the backend slug. */
   async createArticle(article: Article): Promise<PublishedArticle> {
     const response = await this.publishArticle(article);
     await expect(

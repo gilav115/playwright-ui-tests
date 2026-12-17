@@ -2,9 +2,7 @@ import { expect, Locator, Page } from "@playwright/test";
 import { NavigablePage } from "./contracts/navigable.page";
 import { ArticlePreview } from "../components/article-preview.component";
 
-/**
- * A user's own profile, reached at /profile/{username}.
- */
+/** A user's own profile, at /profile/{username}. */
 export class MyProfilePage extends NavigablePage {
   readonly myPostsTab: Locator;
   readonly favoritedPostsTab: Locator;

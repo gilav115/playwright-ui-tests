@@ -1,12 +1,7 @@
 import { expect } from "@playwright/test";
 import { BasePage } from "./base.page";
 
-/**
- * A page that can be reached directly by its own URL.
- *
- * Both the route and the "am I actually here" check live here, so no test
- * needs to know how a path is built.
- */
+/** A page reached by its own URL. The route lives here, not in the tests. */
 export abstract class NavigablePage extends BasePage {
   /** The path this page lives at, relative to baseURL. */
   protected abstract buildPath(...args: string[]): string;
@@ -16,12 +11,7 @@ export abstract class NavigablePage extends BasePage {
     await this.verifyIsLoaded(...args);
   }
 
-  /**
-   * Verified by URL first, then by content.
-   *
-   * The URL is compared in full rather than by substring, so a page cannot
-   * pass the check just by appearing somewhere inside the address.
-   */
+  /** URL first, in full rather than by substring, then content. */
   public async verifyIsLoaded(...args: string[]): Promise<void> {
     const path = this.buildPath(...args);
 

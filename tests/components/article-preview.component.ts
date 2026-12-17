@@ -24,12 +24,7 @@ export class ArticlePreview {
     await this.articleLink(title).click();
   }
 
-  /**
-   * Validate that an article's content appears properly in the UI.
-   * This method takes into account the `.article-preview` element only.
-   * Here we check - title, description, body and tags.
-   * @param article expected article
-   */
+  /** Checks title, description, body and tags within .article-preview. */
   async validate(article: Article) {
     const articlePreview = this.getArticlePreview(article);
 

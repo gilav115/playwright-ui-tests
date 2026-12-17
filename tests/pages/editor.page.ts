@@ -2,12 +2,7 @@ import { expect, Locator, Page } from "@playwright/test";
 import { NavigablePage } from "./contracts/navigable.page";
 import { Article } from "../types/article.types";
 
-/**
- * The article editor, used both for new articles and for edits.
- *
- * A successful publish redirects to the article's own page, so that redirect
- * is what the publish methods wait on.
- */
+/** The article editor. A publish redirects, and that is what submit waits on. */
 export class EditorPage extends NavigablePage {
   readonly heading: Locator;
   readonly titleInput: Locator;
@@ -65,20 +60,13 @@ export class EditorPage extends NavigablePage {
     }
   }
 
-  /**
-   * Publish a fresh article and wait for the redirect to its page.
-   * @param article the article to publish
-   */
+  /** Publishes a new article and waits for the redirect. */
   async publishArticle(article: Article): Promise<void> {
     await this.fillArticleForm(article, false);
     await this.submit();
   }
 
-  /**
-   * Replaces the content of the article currently open in the editor,
-   * including its tags.
-   * @param article the replacement content
-   */
+  /** Replaces the open article's content, tags included. */
   async editArticle(article: Article): Promise<void> {
     await expect(
       this.titleInput,

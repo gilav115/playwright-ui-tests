@@ -1,11 +1,7 @@
 import { expect, Locator, Page } from "@playwright/test";
 import { NavigablePage } from "./contracts/navigable.page";
 
-/**
- * The account settings page, reached at /settings.
- *
- * Only the parts the tests need are modelled: signing out.
- */
+/** Account settings, at /settings. Only signing out is modelled. */
 export class SettingsPage extends NavigablePage {
   readonly updateButton: Locator;
   readonly logoutButton: Locator;
