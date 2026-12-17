@@ -16,18 +16,15 @@ concurrency:
 jobs:
   test:
     name: ${{ matrix.browser }}
-    timeout-minutes: 20
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     strategy:
-      # One job per browser, in parallel, so full coverage costs about the same
-      # wall time as a single browser did. fail-fast off, because a WebKit
-      # failure is worth seeing even when chromium has already gone red.
+      # fail-fast off: one browser failing should not cancel the others.
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
-    # The official image ships the browsers and their system libraries, so
-    # there is nothing to download or apt-install at run time. Keep the tag in
-    # step with the @playwright/test version in package.json.
+    # Carries the browsers and their system libraries. The tag must match the
+    # @playwright/test version in package.json.
     container:
       image: mcr.microsoft.com/playwright:v1.64.0-noble
       options: --user 1001
@@ -47,10 +44,11 @@ jobs:
     - name: Run Playwright tests
       run: npx playwright test --project=${{ matrix.browser }}
 
+    # Traces and videos record request headers, including the session token.
     - name: Upload Playwright report
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      if: ${{ !cancelled() }}
+      if: failure()
       with:
         name: playwright-report-${{ matrix.browser }}
         path: playwright-report/
-        retention-days: 30
+        retention-days: 7

@@ -9,9 +9,8 @@ updates:
       dev-dependencies:
         patterns: ["*"]
         update-types: [minor, patch]
-    # Playwright is pinned on purpose: 1.65 regressed WebKit click handling.
-    # See the note above the config in playwright.config.ts before raising it,
-    # and move the CI image tag in the same change.
+    # Pinned exactly in package.json. Raising it means moving the CI image tag
+    # in .github/workflows/playwright.yml in the same change.
     ignore:
       - dependency-name: "@playwright/test"
 
